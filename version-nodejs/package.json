@@ -1,0 +1,12 @@
+{
+  "name": "matrix-algebra-nodejs",
+  "version": "1.0.0",
+  "description": "Suma y Multiplicación de Matrices - Backend NodeJS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra de Matrices - Suma y Multiplicación (NodeJS)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <span class="badge">Node.js Backend</span>
+            </div>
+            <h1>Suma y Multiplicación de <span class="gradient-text">Matrices</span></h1>
+            <p class="subtitle">Operaciones matriciales procesadas en el servidor Node.js con desglose interactivo en el cliente.</p>
+        </header>
+
+        <!-- Configuration Section -->
+        <section class="card config-section animate-fade-in">
+            <h2 class="section-title">1. Dimensiones de las Matrices</h2>
+            
+            <div class="dimension-selectors">
+                <!-- Matrix A Config -->
+                <div class="matrix-config-card">
+                    <h3>Matriz A</h3>
+                    <div class="inputs-group">
+                        <div class="input-field">
+                            <label for="rowsA">Filas</label>
+                            <input type="number" id="rowsA" min="1" max="8" value="3">
+                        </div>
+                        <span class="dimension-times">×</span>
+                        <div class="input-field">
+                            <label for="colsA">Columnas</label>
+                            <input type="number" id="colsA" min="1" max="8" value="3">
+                        </div>
+                    </div>
+                    <div class="quick-presets">
+                        <button type="button" class="btn-preset" onclick="setPreset('A', 2, 2)">2×2</button>
+                        <button type="button" class="btn-preset" onclick="setPreset('A', 3, 3)">3×3</button>
+                        <button type="button" class="btn-preset" onclick="setPreset('A', 3, 2)">3×2</button>
+                    </div>
+                </div>
+
+                <!-- Matrix B Config -->
+                <div class="matrix-config-card">
+                    <h3>Matriz B</h3>
+                    <div class="inputs-group">
+                        <div class="input-field">
+                            <label for="rowsB">Filas</label>
+                            <input type="number" id="rowsB" min="1" max="8" value="3">
+                        </div>
+                        <span class="dimension-times">×</span>
+                        <div class="input-field">
+                            <label for="colsB">Columnas</label>
+                            <input type="number" id="colsB" min="1" max="8" value="3">
+                        </div>
+                    </div>
+                    <div class="quick-presets">
+                        <button type="button" class="btn-preset" onclick="setPreset('B', 2, 2)">2×2</button>
+                        <button type="button" class="btn-preset" onclick="setPreset('B', 3, 3)">3×3</button>
+                        <button type="button" class="btn-preset" onclick="setPreset('B', 2, 3)">2×3</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-actions">
+                <button type="button" id="btn-generate" class="btn-primary">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    Generar Matrices
+                </button>
+            </div>
+        </section>
+
+        <!-- Matrix Work Area -->
+        <section id="work-area" class="work-area hidden animate-fade-in" style="position: relative;">
+            <!-- Loading Indicator for Server Requests -->
+            <div id="server-loading" class="server-loading-overlay hidden">
+                <div class="spinner"></div>
+                <p style="font-weight: 500; font-size: 1.1rem; color: #a5b4fc;">Calculando en el Servidor Node.js...</p>
+            </div>
+
+            <div class="card matrix-workspace-card">
+                <div class="workspace-header">
+                    <h2 class="section-title">2. Ingresar Valores</h2>
+                    <div class="workspace-helper-actions">
+                        <button type="button" id="btn-random" class="btn-secondary">
+                            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"/></svg>
+                            Valores Aleatorios
+                        </button>
+                        <button type="button" id="btn-clear" class="btn-secondary">
+                            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="matrices-container">
+                    <!-- Matrix A Input -->
+                    <div class="matrix-wrapper">
+                        <span class="matrix-label">Matriz A</span>
+                        <div class="matrix-bracket-container">
+                            <div class="bracket bracket-left"></div>
+                            <div id="gridA" class="matrix-grid"></div>
+                            <div class="bracket bracket-right"></div>
+                        </div>
+                        <div class="matrix-dims-badge" id="dims-badge-A">3×3</div>
+                    </div>
+
+                    <!-- Operator Indicator -->
+                    <div class="operator-indicator">
+                        <span id="operator-symbol">?</span>
+                    </div>
+
+                    <!-- Matrix B Input -->
+                    <div class="matrix-wrapper">
+                        <span class="matrix-label">Matriz B</span>
+                        <div class="matrix-bracket-container">
+                            <div class="bracket bracket-left"></div>
+                            <div id="gridB" class="matrix-grid"></div>
+                            <div class="bracket bracket-right"></div>
+                        </div>
+                        <div class="matrix-dims-badge" id="dims-badge-B">3×3</div>
+                    </div>
+                </div>
+
+                <!-- Validation and Action Bar -->
+                <div class="action-panel">
+                    <div class="validation-message-box" id="validation-box">
+                        <div class="validation-item" id="val-addition">
+                            <span class="val-status icon-info"></span>
+                            <span class="val-text">Suma (A + B): Las dimensiones deben ser iguales.</span>
+                        </div>
+                        <div class="validation-item" id="val-multiplication">
+                            <span class="val-status icon-info"></span>
+                            <span class="val-text">Multiplicación (A × B): Columnas de A deben coincidir con Filas de B.</span>
+                        </div>
+                    </div>
+
+                    <div class="operation-buttons">
+                        <button type="button" id="btn-add" class="btn-operation" disabled>
+                            <span>Sumar en Servidor</span>
+                        </button>
+                        <button type="button" id="btn-multiply" class="btn-operation" disabled>
+                            <span>Multiplicar en Servidor</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="result-area" class="result-area hidden animate-fade-in">
+            <div class="card result-card">
+                <div class="result-header">
+                    <h2 class="section-title">3. Matriz Resultante</h2>
+                    <span class="result-badge" id="result-badge-op">Operación</span>
+                </div>
+
+                <div class="result-workspace">
+                    <div class="result-matrix-container">
+                        <!-- Result Grid -->
+                        <div class="matrix-wrapper">
+                            <span class="matrix-label">Matriz C (Resultado)</span>
+                            <div class="matrix-bracket-container">
+                                <div class="bracket bracket-left"></div>
+                                <div id="gridResult" class="matrix-grid readonly"></div>
+                                <div class="bracket bracket-right"></div>
+                            </div>
+                            <div class="matrix-dims-badge" id="dims-badge-Result">3×3</div>
+                        </div>
+                    </div>
+
+                    <!-- Explanatory Tooltip Panel -->
+                    <div class="explanation-panel" id="explanation-panel">
+                        <h3>Detalle del Cálculo</h3>
+                        <p class="explanation-instruction">Pasa el cursor sobre cualquier celda de la Matriz C para ver cómo se calcula paso a paso.</p>
+                        <div id="explanation-content" class="explanation-content hidden">
+                            <div class="formula-box">
+                                <span class="formula-cell-id" id="formula-cell-title">C[1,1]</span>
+                                <div class="formula-math" id="formula-math-display"></div>
+                            </div>
+                            <div class="step-visualization">
+                                <div class="step-matrix-mini">
+                                    <span class="mini-title">Fila de A</span>
+                                    <div id="mini-row-A" class="mini-vector"></div>
+                                </div>
+                                <div class="step-operator-mini">∙</div>
+                                <div class="step-matrix-mini">
+                                    <span class="mini-title">Columna de B</span>
+                                    <div id="mini-col-B" class="mini-vector"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notifications for Validation Errors -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <footer>
+        <p>Desarrollado con ❤️ para Álgebra Lineal • 2026</p>
+    </footer>
+</body>
+</html>
